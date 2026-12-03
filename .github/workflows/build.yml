@@ -1,0 +1,68 @@
+# Tests the board in a browser, builds the Mac app on every push.
+# Push a tag like v1.0.0 to also publish Slate.dmg as a GitHub release.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test every tool in Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python tests/test_board.py
+
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build Slate.app and Slate.dmg (Apple Silicon and Intel)
+        env:
+          # repository secrets; without them the build simply has no Google sign-in
+          SLATE_GOOGLE_CLIENT_ID: ${{ secrets.SLATE_GOOGLE_CLIENT_ID }}
+          SLATE_GOOGLE_CLIENT_SECRET: ${{ secrets.SLATE_GOOGLE_CLIENT_SECRET }}
+        run: bash build.sh --dist
+      - name: Check the app starts
+        run: |
+          build/Slate.app/Contents/MacOS/Slate &
+          sleep 8
+          kill -0 $! && echo "running" && kill $!
+          lipo -archs build/Slate.app/Contents/MacOS/Slate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slate-mac
+          path: build/Slate.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+      # Records that Slate.dmg was built by this workflow from this commit.
+      # Check a download with: gh attestation verify Slate.dmg --repo <owner>/slate
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: Slate-mac/Slate.dmg
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: Slate-mac/Slate.dmg
+          body: |
+            **macOS 11 or later** (Apple Silicon and Intel): download `Slate.dmg`, open it and drag Slate into Applications.
+            Before the first launch, run `xattr -dr com.apple.quarantine /Applications/Slate.app` in Terminal (see the README for why).
