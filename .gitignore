@@ -1,0 +1,5 @@
+build/
+tests/shots/
+__pycache__/
+.DS_Store
+macos/google.json

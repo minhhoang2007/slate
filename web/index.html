@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="board"></canvas>
+<textarea id="editor" spellcheck="false" hidden></textarea>
+
+<div class="toolbar" id="toolbar">
+  <div class="group">
+    <button class="tool" data-tool="select" title="Select (V)"><svg viewBox="0 0 24 24"><path d="M6 3.5l12 8.2-5.6 1 3.3 6.3-2.3 1.2-3.3-6.3L6 18z"/></svg></button>
+    <button class="tool" data-tool="hand" title="Move the board (H, or hold Space)"><svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5V5a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V12m0-3a1.5 1.5 0 0 1 3 0v5.5A6.5 6.5 0 0 1 13.5 21h-1a6 6 0 0 1-4.6-2.2L4.6 14.7a1.6 1.6 0 0 1 2.3-2.2L8 13.6"/></svg></button>
+  </div>
+  <div class="group">
+    <button class="tool" data-tool="pen" title="Pen (P)"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L15.8 5a2.1 2.1 0 0 1 3 3L8.4 18.6z M13.8 7l3 3"/></svg></button>
+    <button class="tool" data-tool="marker" title="Highlighter (I)"><svg viewBox="0 0 24 24"><path d="M9 14l-3 3v3h3l3-3m-3-3l7.5-9.5a2 2 0 0 1 3 0l.9.9a2 2 0 0 1 0 3L12 17m-3-3l3 3"/><path d="M4 21h16" class="thin"/></svg></button>
+    <button class="tool" data-tool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24"><path d="M8.5 20H20M4.6 14.4l9.2-9.2a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H8l-3.4-3.4a1.5 1.5 0 0 1 0-2.2zM9 10l6 6"/></svg></button>
+  </div>
+  <div class="group">
+    <button class="tool" data-tool="line" title="Line (L)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
+    <button class="tool" data-tool="arrow" title="Arrow (A)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg></button>
+    <button class="tool" data-tool="rect" title="Rectangle (R)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
+    <button class="tool" data-tool="ellipse" title="Ellipse (O)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg></button>
+  </div>
+  <div class="group">
+    <button class="tool" data-tool="text" title="Text (T)"><svg viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/></svg></button>
+    <button class="tool" data-tool="table" title="Table (G)"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.2 4.5v15M14.8 4.5v15"/></svg></button>
+    <button class="tool" data-tool="note" title="Sticky note (N)"><svg viewBox="0 0 24 24"><path d="M5 4h14v10l-6 6H5z M13 20v-6h6"/></svg></button>
+    <button class="tool" id="imageBtn" title="Insert a picture (or paste / drop one)"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/></svg></button>
+  </div>
+  <div class="group colors" id="colors"></div>
+  <div class="group sizes" id="sizes"></div>
+  <div class="group" id="fillGroup">
+    <button class="tool" id="fillBtn" title="Fill shapes (F)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5" class="filled"/></svg></button>
+  </div>
+  <div class="group">
+    <button class="tool" id="undoBtn" title="Undo (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9.5a5 5 0 0 1 0 10H11"/></svg></button>
+    <button class="tool" id="redoBtn" title="Redo (⇧⌘Z)"><svg viewBox="0 0 24 24"><path d="M15 7l4.5 4.5L15 16m4-4.5H9.5a5 5 0 0 0 0 10H13"/></svg></button>
+  </div>
+</div>
+
+<div class="corner left">
+  <button class="pill" id="bgBtn" title="Background: dots, lines or plain">Dots</button>
+  <button class="pill" id="helpBtn" title="Shortcuts (⌘/)">?</button>
+</div>
+<div class="corner right">
+  <button class="pill icon" id="zoomOut" title="Zoom out (⌘-)">−</button>
+  <button class="pill" id="zoomLabel" title="Back to 100% (⌘0)">100%</button>
+  <button class="pill icon" id="zoomIn" title="Zoom in (⌘=)">+</button>
+  <button class="pill" id="fitBtn" title="Show everything (⌘1)">Fit</button>
+</div>
+
+<div class="picker" id="tablePicker" hidden>
+  <div class="picker-grid" id="pickerGrid"></div>
+  <div class="picker-foot">
+    <span id="pickerLabel">3 × 3</span>
+    <label class="switch"><input type="checkbox" id="pickerHeader" checked><i></i>Header row</label>
+  </div>
+  <div class="picker-hint">Pick a size, then drag on the board</div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+<input type="color" id="colorInput" hidden>
+
+<div class="overlay" id="help" hidden>
+  <div class="dialog">
+    <div class="dhead"><span>Slate shortcuts</span><button class="x" id="closeHelp" title="Close (Esc)">×</button></div>
+    <div class="dbody" id="helpBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

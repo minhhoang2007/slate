@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slate</title>
+<style>
+:root {
+  --ink: #1f2328; --muted: #6b7178; --line: #e3e5e8; --hover: #f1f2f4; --accent: #2f6fed; --bg: #f6f7f9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 13px var(--ui); -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 18px 32px 14px;
+  background: rgba(246, 247, 249, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+header img { width: 30px; height: 30px; }
+header h1 { font-size: 19px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+.grow { flex: 1; }
+.search { width: 220px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 0 10px; font: inherit; outline: none; }
+.search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.15); }
+
+.place { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.place[hidden] { display: none; }
+.place select { height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 0 8px; font: inherit;
+  color: var(--ink); outline: none; }
+.account { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border-radius: 8px; background: #fff;
+  border: 1px solid var(--line); font-weight: 500; }
+.account:hover:not(:disabled) { border-color: #cfd3d8; }
+.account:disabled { opacity: 0.55; cursor: default; }
+.account svg { width: 16px; height: 16px; }
+.avatar { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center;
+  font-size: 11px; font-weight: 650; }
+.menu { position: absolute; right: 32px; top: 56px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px;
+  box-shadow: 0 12px 36px rgba(20, 24, 31, 0.16); min-width: 240px; z-index: 5; animation: pop 120ms ease-out; }
+.menu[hidden] { display: none; }
+.menu .who { padding: 8px 10px 10px; color: var(--muted); border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.menu .who b { display: block; color: var(--ink); font-weight: 600; }
+.menu button, .menu label { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 6px; }
+.menu button:hover, .menu label:hover { background: var(--hover); }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
+
+main { padding: 6px 32px 40px; }
+.section { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 14px; }
+.section h2 { font-size: 13px; font-weight: 600; margin: 0; }
+.section span { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px; }
+
+.card { position: relative; border-radius: 12px; background: #fff; border: 1px solid var(--line); overflow: hidden; cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease; text-align: left; padding: 0; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(20, 24, 31, 0.10); border-color: #d6dae0; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.thumb { aspect-ratio: 16 / 10; background: #fff center / cover no-repeat; border-bottom: 1px solid var(--line);
+  background-image: radial-gradient(#dfe2e6 1px, transparent 1px); background-size: 16px 16px; }
+.thumb.has { background-size: cover; }
+.meta { padding: 10px 12px 12px; }
+.title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub { display: flex; align-items: center; gap: 6px; color: var(--muted); margin-top: 3px; }
+.sub svg { width: 13px; height: 13px; flex: none; }
+.card .del { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 7px; background: rgba(255,255,255,0.95);
+  border: 1px solid var(--line); display: grid; place-items: center; opacity: 0; transition: opacity 120ms; color: var(--muted); }
+.card:hover .del { opacity: 1; }
+.card .del:hover { color: #e5484d; }
+.card .del svg { width: 15px; height: 15px; }
+.card.busy::after { content: "Opening…"; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,0.75);
+  font-weight: 600; }
+
+.new { display: flex; flex-direction: column; border-style: dashed; border-width: 1.5px; background: transparent; }
+.new .thumb { display: grid; place-items: center; background: none; border-bottom: 0; }
+.new .plus { width: 48px; height: 48px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center;
+  font-size: 30px; line-height: 1; box-shadow: 0 6px 16px rgba(47, 111, 237, 0.35); transition: transform 140ms; }
+.new:hover .plus { transform: scale(1.06); }
+.empty { color: var(--muted); padding: 30px 0; }
+.notice { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; background: #fff4e5; color: #8a4b00; }
+.notice[hidden] { display: none; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <h1>Slate</h1>
+  <div class="grow"></div>
+  <label class="place" id="placeWrap" hidden>New boards in <select id="place"></select></label>
+  <input class="search" id="search" placeholder="Search boards" spellcheck="false">
+  <button class="account" id="account"></button>
+</header>
+<div class="menu" id="menu" hidden></div>
+<main>
+  <p class="notice" id="notice" hidden></p>
+  <div class="section"><h2>Your boards</h2><span id="count"></span></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script src="home.js"></script>
+</body>
+</html>
