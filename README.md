@@ -1,28 +1,28 @@
 # Slate
 
-A whiteboard app for the Mac. Draw, write, and add tables, sticky notes and pictures on a board that never ends.
+Slate is a whiteboard for the Mac with an endless canvas. Draw, write, and add tables, sticky notes and pictures. Boards save themselves, either on your Mac or in Google Drive.
 
 ![Slate](docs/screenshot.png)
 
 ## Install
 
-Needs macOS 11 or later. Download `Slate.dmg` from [Releases](../../releases), drag Slate into Applications, then run this once in Terminal:
+You need macOS 11 or later. Download `Slate.dmg` from [Releases](../../releases) and drag Slate into Applications. The app isn't notarized by Apple, so run this once in Terminal before opening it:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Slate.app
 ```
 
-To check a download: `gh attestation verify Slate.dmg --repo minhhoang2007/slate`
+To verify the download, run `gh attestation verify Slate.dmg --repo minhhoang2007/slate`.
 
 ## Build
 
-With Xcode or the Command Line Tools:
+You need Xcode or the Command Line Tools.
 
 ```bash
 ./build.sh
 ```
 
-Google Drive sign-in needs a client ID, see [docs/google-setup.md](docs/google-setup.md).
+Signing in to Google Drive needs a client ID of your own. The steps are in [docs/google-setup.md](docs/google-setup.md).
 
 ## License
 
